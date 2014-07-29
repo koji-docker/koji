@@ -1,14 +1,17 @@
 %{!?python_sitelib: %define python_sitelib %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib()")}
 
 Name: koji
-Version: 1.7.0
-Release: 2%{?dist}
+Version: 1.9.0
+Release: 4%{?dist}
 License: LGPLv2 and GPLv2+
 # koji.ssl libs (from plague) are GPLv2+
 Summary: Build system tools
 Group: Applications/System
 URL: http://fedorahosted.org/koji
 Patch0: fedora-config.patch
+Patch1: 0001-move-workdir-from-tmp-koji-to-var-tmp-koji.patch
+Patch2: 0002-image-support-xz-compressed-raw-files.patch
+Patch3: compress-docker.patch
 
 Source: https://fedorahosted.org/released/koji/koji-%{version}.tar.bz2
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
@@ -89,8 +92,11 @@ Requires(preun): /sbin/chkconfig
 Requires(preun): /sbin/service
 Requires: libvirt-python
 Requires: libxml2-python
-Requires: python-virtinst
+Requires: /usr/bin/virt-clone
 Requires: qemu-img
+%if 0%{?rhel} <= 7
+ExcludeArch: ppc ppc64
+%endif
 
 %description vm
 koji-vm contains a supplemental build daemon that executes certain tasks in a
@@ -122,6 +128,9 @@ koji-web is a web UI to the Koji system.
 %prep
 %setup -q
 %patch0 -p1 -b .orig
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
 
 %build
 
@@ -225,6 +234,45 @@ if [ $1 = 0 ]; then
 fi
 
 %changelog
+* Tue Jul 29 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-4
+- add upstream patch to compress docker images
+
+* Thu Jun 12 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-3
+- add patch to move builder workdir to /var/tmp
+- add support for making raw.xz images
+
+* Sun Jun 08 2014 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 1.9.0-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_21_Mass_Rebuild
+
+* Mon Mar 24 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-1
+- update to upstream 1.9.0
+
+* Wed Jul 31 2013 Dennis Gilmore <dennis@ausil.us> - 1.8.0-2
+- update from git snapshot
+
+* Mon Apr 01 2013 Dennis Gilmore <dennis@ausil.us> - 1.8.0-1
+- update to upstream 1.8.0
+
+* Thu Feb 14 2013 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 1.7.1-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_19_Mass_Rebuild
+
+* Sun Jan 20 2013 Dennis Gilmore <dennis@ausil.us> - 1.7.1-2
+- revert "avoid baseurl option in createrepo" patch
+- fix integer overflow issue in checkUpload handler
+
+* Wed Nov 21 2012 Dennis Gilmore <dennis@ausil.us> - 1.7.1-1
+- update to upstream 1.7.1 release
+
+* Sat Sep 01 2012 Dennis Gilmore <dennis@ausil.us> - 1.7.0-7
+- add patch to mount all of /dev on appliances and lives
+
+* Fri Aug 31 2012 Dennis Gilmore <dennis@ausil.us> - 1.7.0-4
+- add patch to only make /dev/urandom if it doesnt exist
+- add upstream patch for taginfo fixes with older servers
+
+* Thu Jul 19 2012 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 1.7.0-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_18_Mass_Rebuild
+
 * Tue Jun 05 2012 Dennis Gilmore <dennis@ausil.us> - 1.7.0-2
 - use topurl not pkgurl in the fedora config
 
