@@ -2,12 +2,12 @@
 
 Name: koji
 Version: 1.9.0
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: LGPLv2 and GPLv2+
 # koji.ssl libs (from plague) are GPLv2+
 Summary: Build system tools
 Group: Applications/System
-URL: http://fedorahosted.org/koji
+URL: https://fedorahosted.org/koji
 Patch0: fedora-config.patch
 Source0: https://fedorahosted.org/released/koji/koji-%{version}.tar.bz2
 Source1: README.epel
@@ -237,6 +237,9 @@ if [ $1 = 0 ]; then
 fi
 
 %changelog
+* Fri Sep 26 2014 Till Maas <opensource@till.name> - 1.9.0-5
+- Use https for kojipkgs
+
 * Tue Jul 29 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-4
 - add upstream patch to compress docker images
 
