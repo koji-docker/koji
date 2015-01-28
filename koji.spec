@@ -249,9 +249,6 @@ fi
 * Mon Aug 04 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-6
 - add patch to fix kickstart parsing
 
-* Fri Sep 26 2014 Till Maas <opensource@till.name> - 1.9.0-5
-- Use https for kojipkgs
-
 * Mon Aug 04 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-5
 - add upstream patches for better docker support
 
