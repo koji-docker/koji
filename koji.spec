@@ -2,18 +2,16 @@
 
 Name: koji
 Version: 1.9.0
-Release: 5%{?dist}
+Release: 10%{?dist}.gitcd45e886
 License: LGPLv2 and GPLv2+
 # koji.ssl libs (from plague) are GPLv2+
 Summary: Build system tools
 Group: Applications/System
 URL: https://fedorahosted.org/koji
 Patch0: fedora-config.patch
+
 Source0: https://fedorahosted.org/released/koji/koji-%{version}.tar.bz2
 Source1: README.epel
-Patch1: 0001-move-workdir-from-tmp-koji-to-var-tmp-koji.patch
-Patch2: 0002-image-support-xz-compressed-raw-files.patch
-Patch3: compress-docker.patch
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildArch: noarch
@@ -97,7 +95,6 @@ Requires: libxml2-python
 #Red Hat only ships on x86_64
 Requires: /usr/bin/virt-clone
 Requires: qemu-img
-%endif
 
 %description vm
 koji-vm contains a supplemental build daemon that executes certain tasks in a
@@ -130,9 +127,6 @@ koji-web is a web UI to the Koji system.
 %setup -q
 cp %{SOURCE1} README.epel
 %patch0 -p1 -b .orig
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
 
 %build
 
@@ -164,6 +158,7 @@ rm -rf $RPM_BUILD_ROOT
 %dir %{_sysconfdir}/koji-hub/plugins/
 %config(noreplace) %{_sysconfdir}/koji-hub/plugins/messagebus.conf
 %config(noreplace) %{_sysconfdir}/koji-hub/plugins/rpm2maven.conf
+%config(noreplace) %{_sysconfdir}/koji-hub/plugins/runroot.conf
 
 %files utils
 %defattr(-,root,root)
@@ -237,8 +232,27 @@ if [ $1 = 0 ]; then
 fi
 
 %changelog
+* Tue Jan 27 2015 Dennis Gilmore <dennis@ausil.us> - 1.9.0-10.gitcd45e886
+- update to git tarball
+
+* Thu Dec 11 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-9
+- add upstream patch switching to TLS1 from sslv3
+
+* Tue Sep 30 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-8
+- don't exclude koji-vm from ppc and ppc64
+
+* Fri Sep 26 2014 Till Maas <opensource@till.name> - 1.9.0-7
+- Use https for kojipkgs
+- Update URL
+
+* Mon Aug 04 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-6
+- add patch to fix kickstart parsing
+
 * Fri Sep 26 2014 Till Maas <opensource@till.name> - 1.9.0-5
 - Use https for kojipkgs
+
+* Mon Aug 04 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-5
+- add upstream patches for better docker support
 
 * Tue Jul 29 2014 Dennis Gilmore <dennis@ausil.us> - 1.9.0-4
 - add upstream patch to compress docker images
