@@ -95,6 +95,7 @@ Requires: libxml2-python
 #Red Hat only ships on x86_64
 Requires: /usr/bin/virt-clone
 Requires: qemu-img
+%endif
 
 %description vm
 koji-vm contains a supplemental build daemon that executes certain tasks in a
