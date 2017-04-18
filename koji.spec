@@ -16,6 +16,7 @@ Summary: Build system tools
 Group: Applications/System
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
+Source1: README.epel
 
 # Not upstreamable
 Patch100: fedora-config.patch
