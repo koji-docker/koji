@@ -1,6 +1,6 @@
-%{!?python_sitelib: %define python_sitelib %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib()")}
+%{!?python_sitelib: %define python_sitelib %(%{__python} -c "from %distutils.sysconfig import get_python_lib; print(get_python_lib())")}
 
-%if 0%{?fedora} >= 23 || 0%{?rhel} >= 7
+%if 0%{?fedora} || 0%{?rhel} >= 7
 %global use_systemd 1
 %else
 %global use_systemd 0
@@ -8,23 +8,15 @@
 %endif
 
 Name: koji
-Version: 1.11.0
-Release: 5%{?dist}
+Version: 1.12.0
+Release: 1%{?dist}
 # koji.ssl libs (from plague) are GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
 Group: Applications/System
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
-Source1: README.epel
-# https://pagure.io/koji/pull-request/246
-Patch1: koji-pr246-kojigc-krb_rds-support.patch
-# https://pagure.io/koji/pull-request/248
-Patch2: koji-pr248-kojigc-keytab-support.patch
-# https://pagure.io/koji/pull-request/243
-Patch3: koji-pr243-CheckClientIP-and-TrustForwardedIP.patch
-# https://pagure.io/koji/pull-request/239
-Patch4: koji-pr239-principal-keytab-cli-config.patch
+
 # Not upstreamable
 Patch100: fedora-config.patch
 
@@ -57,10 +49,7 @@ License: LGPLv2 and GPLv2
 # rpmdiff lib (from rpmlint) is GPLv2 (only)
 Requires: httpd
 Requires: mod_wsgi
-Requires: postgresql-python
-%if 0%{?rhel} == 5
-Requires: python-simplejson
-%endif
+Requires: python-psycopg2
 Requires: %{name} = %{version}-%{release}
 
 %description hub
@@ -73,12 +62,7 @@ License: LGPLv2
 Requires: %{name} = %{version}-%{release}
 Requires: %{name}-hub = %{version}-%{release}
 Requires: python-qpid >= 0.7
-%if 0%{?rhel} >= 6
 Requires: python-qpid-proton
-%endif
-%if 0%{?rhel} == 5
-Requires: python-ssl
-%endif
 Requires: cpio
 
 %description hub-plugins
@@ -93,6 +77,7 @@ Requires: %{name} = %{version}-%{release}
 Requires: mock >= 0.9.14
 Requires(pre): /usr/sbin/useradd
 Requires: squashfs-tools
+Requires: python2-multilib
 %if %{use_systemd}
 Requires(post): systemd
 Requires(preun): systemd
@@ -107,14 +92,7 @@ Requires: /usr/bin/cvs
 Requires: /usr/bin/svn
 Requires: /usr/bin/git
 Requires: python-cheetah
-%if 0%{?rhel} == 5
-Requires: createrepo >= 0.4.11-2
-Requires: python-hashlib
-Requires: python-createrepo
-%endif
-%if 0%{?fedora} >= 9 || 0%{?rhel} > 5
 Requires: createrepo >= 0.9.2
-%endif
 
 %description builder
 koji-builder is the daemon that runs on build machines and executes
@@ -151,7 +129,7 @@ virtual machine. This package is not required for most installations.
 Summary: Koji Utilities
 Group: Applications/Internet
 License: LGPLv2
-Requires: postgresql-python
+Requires: python-psycopg2
 Requires: %{name} = %{version}-%{release}
 %if %{use_systemd}
 Requires(post): systemd
@@ -169,7 +147,7 @@ License: LGPLv2
 Requires: httpd
 Requires: mod_wsgi
 Requires: mod_auth_kerb
-Requires: postgresql-python
+Requires: python-psycopg2
 Requires: python-cheetah
 Requires: %{name} = %{version}-%{release}
 Requires: python-krbV >= 1.0.13
@@ -180,11 +158,6 @@ koji-web is a web UI to the Koji system.
 %prep
 %setup -q
 cp %{SOURCE1} README.epel
-%patch1 -p1 -b .246
-%patch2 -p1 -b .248
-# This seems to break the koji hub currently, thefore do not apply it
-#patch3 -p1 -b .243
-%patch4 -p1 -b .239
 %patch100 -p1 -b .fedoraconfig
 
 %build
@@ -200,8 +173,8 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(-,root,root)
 %{_bindir}/*
 %{python_sitelib}/%{name}
-%config(noreplace) %{_sysconfdir}/koji.conf
-%dir %{_sysconfdir}/koji.conf.d
+%config(noreplace) /etc/koji.conf
+%dir /etc/koji.conf.d
 %doc docs Authors COPYING LGPL
 
 %files hub
@@ -209,17 +182,17 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/koji-hub
 %dir %{_libexecdir}/koji-hub
 %{_libexecdir}/koji-hub/rpmdiff
-%config(noreplace) %{_sysconfdir}/httpd/conf.d/kojihub.conf
-%dir %{_sysconfdir}/koji-hub
-%config(noreplace) %{_sysconfdir}/koji-hub/hub.conf
-%dir %{_sysconfdir}/koji-hub/hub.conf.d
+%config(noreplace) /etc/httpd/conf.d/kojihub.conf
+%dir /etc/koji-hub
+%config(noreplace) /etc/koji-hub/hub.conf
+%dir /etc/koji-hub/hub.conf.d
 
 %files hub-plugins
 %defattr(-,root,root)
 %dir %{_prefix}/lib/koji-hub-plugins
 %{_prefix}/lib/koji-hub-plugins/*.py*
-%dir %{_sysconfdir}/koji-hub/plugins
-%{_sysconfdir}/koji-hub/plugins/*.conf
+%dir /etc/koji-hub/plugins
+/etc/koji-hub/plugins/*.conf
 
 %files utils
 %defattr(-,root,root)
@@ -228,24 +201,24 @@ rm -rf $RPM_BUILD_ROOT
 %{_unitdir}/kojira.service
 %else
 %{_initrddir}/kojira
-%config(noreplace) %{_sysconfdir}/sysconfig/kojira
+%config(noreplace) /etc/sysconfig/kojira
 %endif
-%dir %{_sysconfdir}/kojira
-%config(noreplace) %{_sysconfdir}/kojira/kojira.conf
+%dir /etc/kojira
+%config(noreplace) /etc/kojira/kojira.conf
 %{_sbindir}/koji-gc
-%dir %{_sysconfdir}/koji-gc
-%config(noreplace) %{_sysconfdir}/koji-gc/koji-gc.conf
+%dir /etc/koji-gc
+%config(noreplace) /etc/koji-gc/koji-gc.conf
 %{_sbindir}/koji-shadow
-%dir %{_sysconfdir}/koji-shadow
-%config(noreplace) %{_sysconfdir}/koji-shadow/koji-shadow.conf
+%dir /etc/koji-shadow
+%config(noreplace) /etc/koji-shadow/koji-shadow.conf
 
 %files web
 %defattr(-,root,root)
 %{_datadir}/koji-web
-%dir %{_sysconfdir}/kojiweb
-%config(noreplace) %{_sysconfdir}/kojiweb/web.conf
-%config(noreplace) %{_sysconfdir}/httpd/conf.d/kojiweb.conf
-%dir %{_sysconfdir}/kojiweb/web.conf.d
+%dir /etc/kojiweb
+%config(noreplace) /etc/kojiweb/web.conf
+%config(noreplace) /etc/httpd/conf.d/kojiweb.conf
+%dir /etc/kojiweb/web.conf.d
 
 %files builder
 %defattr(-,root,root)
@@ -259,13 +232,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_unitdir}/kojid.service
 %else
 %{_initrddir}/kojid
-%config(noreplace) %{_sysconfdir}/sysconfig/kojid
+%config(noreplace) /etc/sysconfig/kojid
 %endif
-%dir %{_sysconfdir}/kojid
-%dir %{_sysconfdir}/kojid/plugins
-%config(noreplace) %{_sysconfdir}/kojid/kojid.conf
-%config(noreplace) %{_sysconfdir}/kojid/plugins/runroot.conf
-%attr(-,kojibuilder,kojibuilder) %{_sysconfdir}/mock/koji
+%dir /etc/kojid
+%dir /etc/kojid/plugins
+%config(noreplace) /etc/kojid/kojid.conf
+%config(noreplace) /etc/kojid/plugins/runroot.conf
+%config(noreplace) /etc/kojid/plugins/save_failed_tree.conf
+%attr(-,kojibuilder,kojibuilder) /etc/mock/koji
 
 %pre builder
 /usr/sbin/useradd -r -s /bin/bash -G mock -d /builddir -M kojibuilder 2>/dev/null ||:
@@ -303,10 +277,10 @@ fi
 %{_unitdir}/kojivmd.service
 %else
 %{_initrddir}/kojivmd
-%config(noreplace) %{_sysconfdir}/sysconfig/kojivmd
+%config(noreplace) /etc/sysconfig/kojivmd
 %endif
-%dir %{_sysconfdir}/kojivmd
-%config(noreplace) %{_sysconfdir}/kojivmd/kojivmd.conf
+%dir /etc/kojivmd
+%config(noreplace) /etc/kojivmd/kojivmd.conf
 
 %if %{use_systemd}
 
@@ -354,6 +328,13 @@ fi
 %endif
 
 %changelog
+* Tue Apr 18 2017 Dennis Gilmore <dennis@ausil.us> - 1.12.0-1
+- update to upstream 1.12.0
+- remove rhel 5 conditionals as its no longer supported in epel
+
+* Fri Feb 10 2017 Fedora Release Engineering <releng@fedoraproject.org> - 1.11.0-6
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_26_Mass_Rebuild
+
 * Sun Jan 08 2017 Till Maas <opensource@till.name> - 1.11.0-5
 - Do not apply faulty CheckClientIP patch
 
