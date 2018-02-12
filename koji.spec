@@ -1,6 +1,6 @@
 # Enable Python 3 builds for Fedora + EPEL >5
 # NOTE: do **NOT** change 'epel' to 'rhel' here, as this spec is also
-%if 0%{?fedora}
+%if 0%{?fedora} || 0%{?rhel} > 7
 %bcond_without python3
 # If the definition isn't available for python3_pkgversion, define it
 %{?!python3_pkgversion:%global python3_pkgversion 3}
@@ -25,14 +25,17 @@
 %endif
 
 Name: koji
-Version: 1.14.0
-Release: 2%{?dist}
+Version: 1.15.0
+Release: 3%{?dist}
 # koji.ssl libs (from plague) are GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
 Group: Applications/System
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
+
+# Backported patches
+Patch0:   https://pagure.io/koji/pull-request/735.patch
 
 # Not upstreamable
 Patch100: fedora-config.patch
@@ -238,6 +241,7 @@ koji-web is a web UI to the Koji system.
 
 %prep
 %setup -q
+%patch0 -p1
 %patch100 -p1 -b .fedoraconfig
 
 %build
@@ -443,8 +447,24 @@ fi
 %endif
 
 %changelog
-* Mon Feb 12 2018 Owen Taylor <otaylor@redhat.com> - 1.14.0-2
+* Mon Feb 12 2018 Owen Taylor <otaylor@redhat.com> - 1.15.0-3
 - Make hub, builder, etc, require python2-koji not koji
+
+* Wed Feb 07 2018 Fedora Release Engineering <releng@fedoraproject.org> - 1.15.0-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
+
+* Sat Jan 27 2018 Patrick Uiterwijk <patrick@puiterwijk.org> - 1.15.0-1
+- Rebase to koji 1.15.0
+
+* Mon Jan 22 2018 Troy Dawson <tdawson@redhat.com> - 1.14.0-4
+- Update conditional
+
+* Thu Dec 07 2017 Patrick Uiterwijk <patrick@puiterwijk.org> - 1.14.0-3
+- Backport py3 runroot encoding patch (PR#735)
+
+* Mon Dec 04 2017 Patrick Uiterwijk <patrick@puiterwijk.org> - 1.14.0-2
+- Backport py3 keytab patch (PR#708)
+- Backport patches for exit code (issue#696)
 
 * Tue Sep 26 2017 Dennis Gilmore <dennis@ausil.us> - 1.14.0-1
 - update to upstream 1.14.0
