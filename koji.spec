@@ -78,35 +78,20 @@
 %endif
 
 Name: koji
-Version: 1.17.0
-Release: 7%{?dist}
+Version: 1.18.1
+Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
 
-# Patches proposed upstream
-## Use createrepo_c by default now (we already do this in Fedora infra anyway)
-## From: https://pagure.io/koji/pull-request/1278
-Patch10: koji-PR1278-use-createrepo_c-by-default.patch
+# Patches already upstream
+# Already merged patch to fix kojid kerberos auth
+Patch1: https://pagure.io/koji/pull-request/1613.patch
 
-# Download only the repomd.xml instead of all the repodata
-Patch11: https://pagure.io/koji/pull-request/1398.patch
-
-# Allow generating seperate srpm repos in buildroot repos
-Patch12: https://pagure.io/koji/pull-request/1273.patch
-
-# Handle 'bare' merge mode for repos
-Patch13: https://pagure.io/koji/pull-request/1411.patch
-
-# Expose dynamic_buildrequires mock setting
-# Upstream: https://pagure.io/koji/pull-request/1466.patch
-# Rebased for 1.17.0 in https://src.fedoraproject.org/rpms/koji/pull-request/6
-Patch14: https://src.fedoraproject.org/rpms/koji/c/9828bc3dd8ed0679159aceb902409600b21f803c.patch
-
-# Patch to fix kerberos auth in kojid with python3
-Patch15: https://pagure.io/koji/pull-request/1468.patch
+# Adjust xz params to favor speed
+Patch15: https://pagure.io/koji/pull-request/1576.patch
 
 # Not upstreamable
 Patch100: fedora-config.patch
@@ -169,6 +154,9 @@ Requires: python%{python3_pkgversion}-requests
 Requires: python%{python3_pkgversion}-requests-kerberos
 Requires: python%{python3_pkgversion}-dateutil
 Requires: python%{python3_pkgversion}-six
+# Since we don't have metadata here, provide the 'normal' python provides manually.
+Provides: python%{python3_version}dist(%{name}) = %{version}
+Provides: python%{python3_pkgversion}dist(%{name}) = %{version}
 
 %description -n python%{python3_pkgversion}-%{name}
 desc
@@ -498,7 +486,7 @@ done
 %endif
 %endif
 
-%if 0%{py2_support} < 1
+%if 0%{py2_support} < 2
 # With no python2 support, remove/do not ship internal mergerepos
 rm -f %{buildroot}/%{_libexecdir}/kojid/mergerepos
 %endif
@@ -712,6 +700,30 @@ fi
 %endif
 
 %changelog
+* Wed Oct 09 2019 Patrick Uiterwijk <patrick@puiterwijk.org> - 1.18.1-1
+- Rebase to 1.18.1 for CVE-2019-17109
+
+* Wed Sep 18 2019 Jiri Popelka <jpopelka@redhat.com> - 1.18.0-6
+- Fix macro added in previous change.
+
+* Tue Sep 17 2019 Kevin Fenzi <kevin@scrye.com> - 1.18.0-5
+- Add provides for python3 subpackage. Fixes bug #1750391
+
+* Sat Aug 17 2019 Miro Hrončok <mhroncok@redhat.com> - 1.18.0-4
+- Rebuilt for Python 3.8
+
+* Fri Aug 16 2019 Kevin Fenzi <kevin@scrye.com> - 1.18.0-3
+- Fix pkgsurl/topurl default mistake.
+
+* Fri Aug 16 2019 Kevin Fenzi <kevin@scrye.com> - 1.18.0-2
+- Fix mergerepos conditional for f30.
+
+* Fri Aug 16 2019 Kevin Fenzi <kevin@scrye.com> - 1.18.0-1
+- Update to 1.18.0.
+
+* Thu Jul 25 2019 Fedora Release Engineering <releng@fedoraproject.org> - 1.17.0-8
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
 * Thu May 30 2019 Kevin Fenzi <kevin@scrye.com> - 1.17.0-7
 - Add patch to fix koji kerberos auth with python3.
 - Drop internal mergerepos so we can go all python3. Fixes bug #1715257
