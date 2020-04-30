@@ -27,12 +27,13 @@
 %endif
 %endif
 
-%if 0%{?fedora} >= 33
-# no py2 after F33
+%if 0%{?fedora} > 30
+# no py2 after F31
 %define py2_support 0
 %define py3_support 2
 %else
-%if 0%{?fedora} >= 30
+# Keep some minimal python2 in f30 for now
+%if 0%{?fedora} == 30
 %define py2_support 1
 %define py3_support 2
 %else
@@ -43,9 +44,6 @@
 %endif
 %endif
 %endif
-
-# Until imgfac is ported, keep kojid at py2
-%bcond_without py2_kojid
 
 # Lastly enforce the bcond parameters
 %if %{without python2}
@@ -80,8 +78,8 @@
 %endif
 
 Name: koji
-Version: 1.17.0
-Release: 5%{?dist}
+Version: 1.21.0
+Release: 2%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -89,10 +87,10 @@ URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
 Source1: README.epel
 
-# Patches proposed upstream
-## Use createrepo_c by default now (we already do this in Fedora infra anyway)
-## From: https://pagure.io/koji/pull-request/1278
-Patch10: koji-PR1278-use-createrepo_c-by-default.patch
+# Patches already upstream
+# Patch to allow admin to force tag packages again
+# https://pagure.io/koji/issue/2202
+Patch1: https://pagure.io/koji/pull-request/2203.patch
 
 # Not upstreamable
 Patch100: fedora-config.patch
@@ -120,7 +118,7 @@ contains shared libraries and the command-line interface.
 %package -n python2-%{name}
 Summary: Build system tools python library
 %{?python_provide:%python_provide python2-%{name}}
-BuildRequires: python-devel
+BuildRequires: python2-devel
 %if 0%{?fedora} >= 25 || 0%{?rhel} >= 8
 Requires: python2-rpm
 %else
@@ -155,6 +153,9 @@ Requires: python%{python3_pkgversion}-requests
 Requires: python%{python3_pkgversion}-requests-kerberos
 Requires: python%{python3_pkgversion}-dateutil
 Requires: python%{python3_pkgversion}-six
+# Since we don't have metadata here, provide the 'normal' python provides manually.
+Provides: python%{python3_version}dist(%{name}) = %{version}
+Provides: python%{python3_pkgversion}dist(%{name}) = %{version}
 
 %description -n python%{python3_pkgversion}-%{name}
 desc
@@ -279,8 +280,12 @@ Plugins for the koji build daemon
 
 %package builder
 Summary: Koji RPM builder daemon
+%if 0%{py3_support} > 1
+License: LGPLv2
+%else
 License: LGPLv2 and GPLv2+
 #mergerepos (from createrepo) is GPLv2+
+%endif
 Requires: mock >= 0.9.14
 Requires(pre): /usr/sbin/useradd
 Requires: squashfs-tools
@@ -298,15 +303,17 @@ Requires: /usr/bin/cvs
 Requires: /usr/bin/svn
 Requires: /usr/bin/git
 Requires: createrepo_c >= 0.10.0
-%if 0%{py3_support} > 1 && (! %{with py2_kojid})
+%if 0%{py3_support} > 1
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
 Requires: python%{python3_pkgversion}-librepo
 Requires: python%{python3_pkgversion}-multilib
 Requires: python%{python3_pkgversion}-cheetah
+Requires: python%{python3_pkgversion}-pycdio
 %else
 Requires: python2-%{name} = %{version}-%{release}
 Requires: python2-multilib
 Requires: python-cheetah
+Requires: pycdio
 %endif
 
 %description builder
@@ -417,8 +424,7 @@ koji-web is a web UI to the Koji system.
 %setup -q
 cp %{SOURCE1} README.epel
 
-%patch10 -p1 -b .createrepo_c
-
+%patch1 -p1 -b .createrepo_c
 %patch100 -p1 -b .fedoraconfig
 
 
@@ -435,6 +441,8 @@ exit 1
 # python2 build
 %if 0%{py2_support} > 1
 make DESTDIR=$RPM_BUILD_ROOT PYTHON=%{__python2} %{?install_opt} install
+# koji-sidetag-cleanup has a python3 shbang, fix for python2
+sed -i 's|#!/usr/bin/python3|#!/usr/bin/python2|' $RPM_BUILD_ROOT/usr/sbin/koji-sidetag-cleanup
 %else
 %if 0%{py2_support}
 for d in koji cli plugins ; do
@@ -450,8 +458,8 @@ done
 %if 0%{py3_support} > 1
 make DESTDIR=$RPM_BUILD_ROOT PYTHON=%{__python3} %{?install_opt} install
 # alter python interpreter in koji CLI
-scripts='%{_bindir}/koji %{!?with_py2_kojid:%{_sbindir}/kojid} %{_sbindir}/kojira %{_sbindir}/koji-shadow
-         %{_sbindir}/koji-gc %{_sbindir}/kojivmd'
+scripts='%{_bindir}/koji %{_sbindir}/kojid %{_sbindir}/kojira %{_sbindir}/koji-shadow
+         %{_sbindir}/koji-gc %{_sbindir}/kojivmd %{_sbindir}/koji-sweep-db'
 for fn in $scripts ; do
     sed -i 's|#!/usr/bin/python2|#!/usr/bin/python3|' $RPM_BUILD_ROOT$fn
 done
@@ -486,6 +494,11 @@ for fn in $extra_dirs ; do
     %py_byte_compile %{__python3} %{buildroot}$fn
 done
 %endif
+%endif
+
+%if 0%{py2_support} < 2
+# With no python2 support, remove/do not ship internal mergerepos
+rm -f %{buildroot}/%{_libexecdir}/kojid/mergerepos
 %endif
 
 %files
@@ -527,6 +540,11 @@ done
 %dir /etc/koji-hub
 %config(noreplace) /etc/koji-hub/hub.conf
 %dir /etc/koji-hub/hub.conf.d
+%{_sbindir}/koji-sweep-db
+%if %{use_systemd}
+%{_unitdir}/koji-sweep-db.service
+%{_unitdir}/koji-sweep-db.timer
+%endif
 
 %if 0%{py2_support} > 1
 %files -n python2-%{name}-hub
@@ -576,8 +594,10 @@ done
 %{_sbindir}/koji-gc
 %dir /etc/koji-gc
 %config(noreplace) /etc/koji-gc/koji-gc.conf
+%config(noreplace) /etc/koji-gc/email.tpl
 %{_sbindir}/koji-shadow
 %dir /etc/koji-shadow
+%{_sbindir}/koji-sidetag-cleanup
 %config(noreplace) /etc/koji-shadow/koji-shadow.conf
 
 %files web
@@ -598,8 +618,10 @@ done
 
 %files builder
 %{_sbindir}/kojid
+%if 0%{py2_support} > 1
 %dir %{_libexecdir}/kojid
 %{_libexecdir}/kojid/mergerepos
+%endif
 %if %{use_systemd}
 %{_unitdir}/kojid.service
 %else
@@ -696,6 +718,69 @@ fi
 %endif
 
 %changelog
+* Thu Apr 30 2020 Kevin Fenzi <kevin@scrye.com> - 1.21.0-2
+- Add patch to fix issue with admins not being able to force tagging. 
+- Fixes https://pagure.io/koji/issue/2202 upstream.
+
+* Tue Apr 21 2020 Kevin Fenzi <kevin@scrye.com> - 1.21.0-1
+- Update to 1.21.1. Fixes bug #1826406
+
+* Fri Mar 06 2020 Kevin Fenzi <kevin@scrye.com> - 1.20.1-1
+- Update to 1.20.1
+
+* Wed Jan 29 2020 Fedora Release Engineering <releng@fedoraproject.org> - 1.20.0-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
+
+* Mon Jan 20 2020 Kevin Fenzi <kevin@scrye.com> - 1.20.0-1
+- Update to 1.20.0.
+
+* Wed Nov 27 2019 Kevin Fenzi <kevin@scrye.com> - 1.19.1-2
+- Add Requires to koji builder on python3-pycdio/pycdio. Fixes bug #1775536
+
+* Fri Nov 08 2019 Kevin Fenzi <kevin@scrye.com> - 1.19.1-1
+- Update to 1.19.1
+
+* Fri Nov 01 2019 Mohan Boddu <mboddu@bhujji.com> - 1.19.0-1
+- Rebase to 1.19.0
+- Removing downstream patch 1613
+
+* Wed Oct 09 2019 Patrick Uiterwijk <patrick@puiterwijk.org> - 1.18.1-1
+- Rebase to 1.18.1 for CVE-2019-17109
+
+* Wed Sep 18 2019 Jiri Popelka <jpopelka@redhat.com> - 1.18.0-6
+- Fix macro added in previous change.
+
+* Tue Sep 17 2019 Kevin Fenzi <kevin@scrye.com> - 1.18.0-5
+- Add provides for python3 subpackage. Fixes bug #1750391
+
+* Sat Aug 17 2019 Miro Hrončok <mhroncok@redhat.com> - 1.18.0-4
+- Rebuilt for Python 3.8
+
+* Fri Aug 16 2019 Kevin Fenzi <kevin@scrye.com> - 1.18.0-3
+- Fix pkgsurl/topurl default mistake.
+
+* Fri Aug 16 2019 Kevin Fenzi <kevin@scrye.com> - 1.18.0-2
+- Fix mergerepos conditional for f30.
+
+* Fri Aug 16 2019 Kevin Fenzi <kevin@scrye.com> - 1.18.0-1
+- Update to 1.18.0.
+
+* Thu Jul 25 2019 Fedora Release Engineering <releng@fedoraproject.org> - 1.17.0-8
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
+* Thu May 30 2019 Kevin Fenzi <kevin@scrye.com> - 1.17.0-7
+- Add patch to fix koji kerberos auth with python3.
+- Drop internal mergerepos so we can go all python3. Fixes bug #1715257
+
+* Wed May 29 2019 Igor Gnatenko <ignatenkobrain@fedoraproject.org> - 1.17.0-7
+- Expose dynamic_buildrequires mock setting
+
+* Tue May 28 2019 Kevin Fenzi <kevin@scrye.com> - 1.17.0-6
+- Switch kojid back to python3 as imagefactory and oz have moved.
+- Backport patch to download only repomd.xml instead of all repodata.
+- Backport patch to allow 'bare' repo merging for modularity.
+- Backport patch to allow for seperate srpm repos in buildroot repos.
+
 * Mon Mar 11 2019 Neal Gompa <ngompa13@gmail.com> - 1.17.0-5
 - Switch kojid back to Python 2 so that imgfac doesn't get disabled
 
