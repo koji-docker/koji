@@ -8,8 +8,8 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.22.0
-Release: 2%{?dist}
+Version: 1.22.1
+Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -337,6 +337,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Tue Sep 08 2020 Kevin Fenzi <kevin@scrye.com> - 1.22.1-1
+- Update to 1.22.1
+
 * Wed Aug 12 2020 Kevin Fenzi <kevin@scrye.com> - 1.22.0-2
 - Change Requires to python3-libcomps, the epel8 one doesn't provide python-libcomps
 
