@@ -337,8 +337,8 @@ done
 %systemd_postun kojira.service
 
 %changelog
-* Tue Sep 08 2020 Kevin Fenzi <kevin@scrye.com> - 1.22.1-1
-- Update to 1.22.1
+* Mon Sep 07 2020 Kevin Fenzi <kevin@scrye.com> - 1.22.1-1
+- Update to 1.22.1. Fixes 1876427
 
 * Wed Aug 12 2020 Kevin Fenzi <kevin@scrye.com> - 1.22.0-2
 - Change Requires to python3-libcomps, the epel8 one doesn't provide python-libcomps
