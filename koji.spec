@@ -9,7 +9,7 @@
 
 Name: koji
 Version: 1.23.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -17,6 +17,7 @@ URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
 
 # Patches already upstream
+Patch1: https://pagure.io/koji/pull-request/2579.patch
 
 # Not upstreamable
 Patch100: fedora-config.patch
@@ -229,11 +230,11 @@ done
 %doc docs Authors COPYING LGPL
 
 %files -n python%{python3_pkgversion}-koji
-%{python3_sitearch}/%{name}
-%{python3_sitearch}/koji_cli
+%{python3_sitelib}/%{name}
+%{python3_sitelib}/koji_cli
 
 %files -n python%{python3_pkgversion}-%{name}-cli-plugins
-%{python3_sitearch}/koji_cli_plugins
+%{python3_sitelib}/koji_cli_plugins
 # we don't have config files for default plugins yet
 #%%dir %%{_sysconfdir}/koji/plugins
 #%%config(noreplace) %%{_sysconfdir}/koji/plugins/*.conf
@@ -337,6 +338,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Mon Nov 30 2020 Kevin Fenzi <kevin@scrye.com> - 1.23.0-2
+- Fix 32 bit arm install issue. Fixes bug #1894261
+
 * Thu Oct 22 2020 Kevin Fenzi <kevin@scrye.com> - 1.23.0-1
 - Update to 1.23.0. Fixes bug #1890435
 
