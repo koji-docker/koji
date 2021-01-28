@@ -8,17 +8,13 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.23.0
-Release: 4%{?dist}
+Version: 1.23.1
+Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
-
-# Patches already upstream
-Patch1: https://pagure.io/koji/pull-request/2579.patch
-Patch2: https://pagure.io/koji/pull-request/2649.patch
 
 # Not upstreamable
 Patch100: fedora-config.patch
@@ -340,6 +336,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Thu Jan 28 2021 Kevin Fenzi <kevin@scrye.com> - 1.23.1-1
+- Update to 1.23.1. Fixes rhbz#1917340
+
 * Tue Jan 26 2021 Fedora Release Engineering <releng@fedoraproject.org> - 1.23.0-4
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_34_Mass_Rebuild
 
