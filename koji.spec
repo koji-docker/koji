@@ -8,7 +8,7 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.23.1
+Version: 1.24.0
 Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
@@ -336,6 +336,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Thu Feb 18 2021 Kevin Fenzi <kevin@scrye.com> - 1.24.0-1
+- Update to 1.24.0. Fixes rhbz#1930032
+
 * Thu Jan 28 2021 Kevin Fenzi <kevin@scrye.com> - 1.23.1-1
 - Update to 1.23.1. Fixes rhbz#1917340
 
