@@ -8,8 +8,8 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.25.0
-Release: 3%{?dist}
+Version: 1.25.1
+Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -350,6 +350,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Thu Jul 01 2021 Kevin Fenzi <kevin@scrye.com> - 1.25.1-1
+- Update to 1.25.1. Fixes rhbz#1978116
+
 * Tue Jun 15 2021 Jiri Popelka <jpopelka@redhat.com> - 1.25.0-3
 - Python egginfo. Fixes rhbz#1968618
 
