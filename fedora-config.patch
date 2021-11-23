@@ -13,7 +13,7 @@ diff --color -Nur koji-1.27.0.orig/cli/koji.conf koji-1.27.0/cli/koji.conf
  
  ;url of package download site
  ;pkgurl = http://www.example.com/packages
-+topurl = https://kojipkgs.fedoraproject.org/packages
++topurl = https://kojipkgs.fedoraproject.org
  
  ;path to the koji top directory
  ;topdir = /mnt/koji
