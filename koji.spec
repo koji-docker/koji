@@ -8,8 +8,8 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.26.1
-Release: 1%{?dist}
+Version: 1.27.0
+Release: 3%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -347,6 +347,15 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Tue Nov 23 2021 Mikolaj Izdebski <mizdebsk@redhat.com> - 1.27.0-3
+- Correct topurl in fedora-config.patch. Fixes rhbz#2025562
+
+* Thu Nov 18 2021 Kevin Fenzi <kevin@scrye.com> - 1.27.0-2
+- Fix rebasing issue in koji.conf
+
+* Thu Nov 18 2021 Kevin Fenzi <kevin@scrye.com> - 1.27.0-1
+- Update to 1.27.0. Fixes rhbz#2024552
+
 * Sun Oct 10 2021 Kevin Fenzi <kevin@scrye.com> - 1.26.1-1
 - Update to 1.26.1. Fixes rhbz#2011804
 
