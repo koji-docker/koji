@@ -8,8 +8,8 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.27.1
-Release: 2%{?dist}
+Version: 1.28.0
+Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -347,6 +347,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Mon Feb 21 2022 Kevin Fenzi <kevin@scrye.com> - 1.28.0-1
+- Update to 1.28.0. Fixes rhbz#2056503
+
 * Thu Jan 20 2022 Fedora Release Engineering <releng@fedoraproject.org> - 1.27.1-2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_36_Mass_Rebuild
 
