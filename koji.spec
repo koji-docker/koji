@@ -9,7 +9,7 @@
 
 Name: koji
 Version: 1.29.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -347,6 +347,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Mon Jun 13 2022 Python Maint <python-maint@redhat.com> - 1.29.0-2
+- Rebuilt for Python 3.11
+
 * Fri May 27 2022 Kevin Fenzi <kevin@scrye.com> - 1.29.0-1
 - Update to 1.29.0. Fixes rhbz#2090641
 
