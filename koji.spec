@@ -9,12 +9,17 @@
 
 Name: koji
 Version: 1.29.1
-Release: 1%{?dist}
+Release: 2%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
+
+# https://pagure.io/koji/pull-request/3445
+# Don't crash on image build failure path if an imagefactory thing
+# isn't there
+Patch0: 0001-Don-t-crash-in-_checkImageState-if-there-s-no-image..patch
 
 # Not upstreamable
 Patch100: fedora-config.patch
@@ -347,6 +352,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Wed Jul 20 2022 Adam Williamson <awilliam@redhat.com> - 1.29.1-2
+- Backport MR #3445 to fix a koji crash in image builds
+
 * Tue Jul 12 2022 Kevin Fenzi <kevin@scrye.com> - 1.29.1-1
 - Update to 1.29.1. Fiex rhbz#2106294
 
