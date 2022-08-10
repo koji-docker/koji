@@ -9,7 +9,7 @@
 
 Name: koji
 Version: 1.29.1
-Release: 3%{?dist}
+Release: 4%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -21,9 +21,9 @@ Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
 # isn't there
 Patch0: 0001-Don-t-crash-in-_checkImageState-if-there-s-no-image..patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2116674
-# https://pagure.io/koji/pull-request/3458
+# https://pagure.io/koji/pull-request/3459
 # Fix arch filtering in `koji download-task`
-Patch1: 0001-Fix-task-arch-filter-in-download-task-to-handle-noar.patch
+Patch1: 3459.patch
 
 # Not upstreamable
 Patch100: fedora-config.patch
@@ -356,6 +356,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Wed Aug 10 2022 Adam Williamson <awilliam@redhat.com> - 1.29.1-4
+- Replace PR #3458 with PR #3459 (preferred by upstream)
+
 * Tue Aug 09 2022 Adam Williamson <awilliam@redhat.com> - 1.29.1-3
 - Backport PR #3458 to fix download-task arch filtering. fixes rhbz#2116674
 
