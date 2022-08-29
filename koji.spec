@@ -8,7 +8,7 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.29.1
+Version: 1.30.0
 Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
@@ -347,6 +347,18 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Mon Aug 29 2022 Kevin Fenzi <kevin@scrye.com> - 1.30.0-1
+- Update to 1.30.0. Fixes rhbz#2122127
+
+* Wed Aug 10 2022 Adam Williamson <awilliam@redhat.com> - 1.29.1-4
+- Replace PR #3458 with PR #3459 (preferred by upstream)
+
+* Tue Aug 09 2022 Adam Williamson <awilliam@redhat.com> - 1.29.1-3
+- Backport PR #3458 to fix download-task arch filtering. fixes rhbz#2116674
+
+* Wed Jul 20 2022 Adam Williamson <awilliam@redhat.com> - 1.29.1-2
+- Backport PR #3445 to fix a koji crash in image builds
+
 * Tue Jul 12 2022 Kevin Fenzi <kevin@scrye.com> - 1.29.1-1
 - Update to 1.29.1. Fiex rhbz#2106294
 
