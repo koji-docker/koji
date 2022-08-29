@@ -8,22 +8,13 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.29.1
-Release: 4%{?dist}
+Version: 1.30.0
+Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
-
-# https://pagure.io/koji/pull-request/3445
-# Don't crash on image build failure path if an imagefactory thing
-# isn't there
-Patch0: 0001-Don-t-crash-in-_checkImageState-if-there-s-no-image..patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=2116674
-# https://pagure.io/koji/pull-request/3459
-# Fix arch filtering in `koji download-task`
-Patch1: 3459.patch
 
 # Not upstreamable
 Patch100: fedora-config.patch
@@ -356,6 +347,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Mon Aug 29 2022 Kevin Fenzi <kevin@scrye.com> - 1.30.0-1
+- Update to 1.30.0. Fixes rhbz#2122127
+
 * Wed Aug 10 2022 Adam Williamson <awilliam@redhat.com> - 1.29.1-4
 - Replace PR #3458 with PR #3459 (preferred by upstream)
 
