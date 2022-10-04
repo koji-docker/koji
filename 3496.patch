@@ -1,6 +1,6 @@
-From ec7f9c2f6e26b74e6f41b3fe67998e9c2aa6dec0 Mon Sep 17 00:00:00 2001
+From d1d8f512c1f62412333acc983c382d44a18d7240 Mon Sep 17 00:00:00 2001
 From: Tomas Kopecek <tkopecek@redhat.com>
-Date: Sep 15 2022 07:08:50 +0000
+Date: Sep 29 2022 13:40:38 +0000
 Subject: kiwi: handle include protocols
 
 
@@ -27,7 +27,7 @@ index 1a6994a..6654504 100644
  ============================
  
 diff --git a/plugins/builder/kiwi.py b/plugins/builder/kiwi.py
-index 41ef82e..9148fc5 100644
+index 41ef82e..ee1216c 100644
 --- a/plugins/builder/kiwi.py
 +++ b/plugins/builder/kiwi.py
 @@ -4,6 +4,7 @@ import xml.dom.minidom
@@ -45,9 +45,9 @@ index 41ef82e..9148fc5 100644
 +            if path.startswith('this://'):
 +                path = koji.util.joinpath(desc_path, path[7:])
 +            else:
-+                # we want to ignore other protocols, e.g. file://, https://
++                # we want to reject other protocols, e.g. file://, https://
 +                # reachingoutside of repo
-+                raise ValueError("Unhandled include protocol in include path: {path}.")
++                raise koji.GenericError(f"Unhandled include protocol in include path: {path}.")
              inc = xml.dom.minidom.parse(path)  # nosec
              # every included xml has image root element again
              for node in inc.getElementsByTagName('image').childNodes:
