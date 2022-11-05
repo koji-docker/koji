@@ -9,21 +9,24 @@
 
 Name: koji
 Version: 1.30.1
-Release: 2%{?dist}
+Release: 3%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
 
+# Backports
+Patch0001: 0001-kiwi-propagate-type-option.patch
+Patch0002: 0002-fix-additional-commas.patch
+Patch0003: 0003-kiwi-don-t-bind-builders-s-dev.patch
+Patch0004: 0004-allow-to-set-it-by-user.patch
+Patch0005: 0005-fix-include-path.patch
+
 # Proposed upstream
-## From: https://pagure.io/koji/pull-request/3555
-Patch1: 3555.patch
-## From: https://pagure.io/koji/pull-request/3558
-Patch2: 3558.patch
 
 # Not upstreamable
-Patch100: fedora-config.patch
+Patch1000: fedora-config.patch
 
 BuildArch: noarch
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
@@ -353,6 +356,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Sat Nov 05 2022 Igor Raits <ignatenkobrain@fedoraproject.org> - 1.30.1-3
+- Update kiwi patchset
+
 * Tue Oct 25 2022 Neal Gompa <ngompa@fedoraproject.org> - 1.30.1-2
 - Backport more fixes for kiwibuild command for CBS
 

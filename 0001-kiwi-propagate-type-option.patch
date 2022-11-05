@@ -1,15 +1,18 @@
-From e6a9553e9c5850c8c1b9361f84f2f9dbb426ef4c Mon Sep 17 00:00:00 2001
+From 7fd19f2239004fcf4e8060a45b75acef255b2457 Mon Sep 17 00:00:00 2001
 From: Tomas Kopecek <tkopecek@redhat.com>
-Date: Oct 25 2022 10:25:49 +0000
-Subject: kiwi: propagate --type option
-
+Date: Tue, 18 Oct 2022 14:49:59 +0200
+Subject: [PATCH 1/6] kiwi: propagate --type option
 
 Related: https://pagure.io/koji/issue/3556
-
+(cherry picked from commit 6083bace39ba891d6b5db5354de356f2704fa4a1)
 ---
+ plugins/builder/kiwi.py |  8 +++++---
+ plugins/cli/kiwi.py     | 42 +++++++++++++++++++++++------------------
+ plugins/hub/kiwi.py     | 26 ++++++++++++++++---------
+ 3 files changed, 46 insertions(+), 30 deletions(-)
 
 diff --git a/plugins/builder/kiwi.py b/plugins/builder/kiwi.py
-index 42aa707..7d6f6e7 100644
+index 42aa7071..7d6f6e7e 100644
 --- a/plugins/builder/kiwi.py
 +++ b/plugins/builder/kiwi.py
 @@ -325,11 +325,11 @@ class KiwiCreateImageTask(BaseBuildTask):
@@ -45,7 +48,7 @@ index 42aa707..7d6f6e7 100644
          cmd.extend([
              '--kiwi-file', os.path.basename(desc),  # global option for image/system commands
 diff --git a/plugins/cli/kiwi.py b/plugins/cli/kiwi.py
-index 8786b13..07125d7 100644
+index 8786b135..07125d75 100644
 --- a/plugins/cli/kiwi.py
 +++ b/plugins/cli/kiwi.py
 @@ -27,6 +27,7 @@ def handle_kiwi_build(goptions, session, args):
@@ -109,7 +112,7 @@ index 8786b13..07125d7 100644
      if not goptions.quiet:
          print("Created task: %d" % task_id)
 diff --git a/plugins/hub/kiwi.py b/plugins/hub/kiwi.py
-index 79da38a..17b8e8e 100644
+index 79da38a9..17b8e8e4 100644
 --- a/plugins/hub/kiwi.py
 +++ b/plugins/hub/kiwi.py
 @@ -16,7 +16,8 @@ koji.tasks.LEGACY_SIGNATURES['createKiwiImage'] = [
@@ -152,4 +155,6 @@ index 79da38a..17b8e8e 100644
      return kojihub.make_task('kiwiBuild',
                               [target, arches, desc_url, desc_path, opts],
                               **taskOpts)
+-- 
+2.38.1
 
