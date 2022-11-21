@@ -8,22 +8,13 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.30.1
-Release: 3%{?dist}
+Version: 1.31.0
+Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
-
-# Backports
-Patch0001: 0001-kiwi-propagate-type-option.patch
-Patch0002: 0002-fix-additional-commas.patch
-Patch0003: 0003-kiwi-don-t-bind-builders-s-dev.patch
-Patch0004: 0004-allow-to-set-it-by-user.patch
-Patch0005: 0005-fix-include-path.patch
-
-# Proposed upstream
 
 # Not upstreamable
 Patch1000: fedora-config.patch
@@ -356,6 +347,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Mon Nov 21 2022 Kevin Fenzi <kevin@scrye.com> - 1.31.0-1
+- Update to 1.31.1. Fixes rhbz#2144498
+
 * Sat Nov 05 2022 Igor Raits <ignatenkobrain@fedoraproject.org> - 1.30.1-3
 - Update kiwi patchset
 
