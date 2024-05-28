@@ -33,6 +33,8 @@ Patch104: https://pagure.io/koji/c/0251961929a45ccae1d635b7e85a9d8826baf72d.patc
 Patch105: https://pagure.io/koji/c/2a6e18fa356f1aa2a1b5099e55e0af1c89ae4163.patch
 # Add index for rpminfo
 Patch106: https://pagure.io/koji/pull-request/4026.patch
+# setup.py: Fix version retrieval on Python 3.13+
+Patch107: https://pagure.io/koji/pull-request/4100.patch
 
 BuildArch: noarch
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
