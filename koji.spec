@@ -9,7 +9,7 @@
 
 Name: koji
 Version: 1.34.1
-Release: 2%{?dist}
+Release: 3%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -362,6 +362,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Thu Jul 18 2024 Fedora Release Engineering <releng@fedoraproject.org> - 1.34.1-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_41_Mass_Rebuild
+
 * Fri Jun 07 2024 Python Maint <python-maint@redhat.com> - 1.34.1-2
 - Rebuilt for Python 3.13
 
