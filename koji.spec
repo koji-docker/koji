@@ -9,7 +9,7 @@
 
 Name: koji
 Version: 1.34.1
-Release: 3%{?dist}
+Release: 4%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -30,6 +30,10 @@ Patch102: https://pagure.io/koji/pull-request/4013.patch
 Patch103: https://pagure.io/koji/pull-request/4026.patch
 # setup.py: Fix version retrieval on Python 3.13+
 Patch104: https://pagure.io/koji/pull-request/4100.patch
+# kiwi image name override support, upstream but not released yet
+# https://pagure.io/koji/pull-request/4157
+Patch105: 0001-kiwi-Add-support-for-overriding-image-type-attribute.patch
+Patch106: 0002-kiwi-Add-support-for-overriding-kiwi-image-file-name.patch
 
 BuildArch: noarch
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
@@ -362,6 +366,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Thu Aug 22 2024 Adam Williamson <awilliam@redhat.com> - 1.34.1-4
+- Backport PR #4157 to support overriding Kiwi image file name format
+
 * Thu Jul 18 2024 Fedora Release Engineering <releng@fedoraproject.org> - 1.34.1-3
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_41_Mass_Rebuild
 
