@@ -34,6 +34,9 @@ Patch104: https://pagure.io/koji/pull-request/4100.patch
 # https://pagure.io/koji/pull-request/4157
 Patch105: 0001-kiwi-Add-support-for-overriding-image-type-attribute.patch
 Patch106: 0002-kiwi-Add-support-for-overriding-kiwi-image-file-name.patch
+# Fix a typo in the image-type-attribute patch
+# https://pagure.io/koji/pull-request/4181
+Patch107: 0001-Fix-a-typo-in-the-kiwi-image-type-attribute-override.patch
 
 BuildArch: noarch
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
