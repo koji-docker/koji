@@ -9,7 +9,7 @@
 
 Name: koji
 Version: 1.34.1
-Release: 4%{?dist}
+Release: 5%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPLv2 and GPLv2+
 Summary: Build system tools
@@ -37,6 +37,16 @@ Patch106: 0002-kiwi-Add-support-for-overriding-kiwi-image-file-name.patch
 # Fix a typo in the image-type-attribute patch
 # https://pagure.io/koji/pull-request/4181
 Patch107: 0001-Fix-a-typo-in-the-kiwi-image-type-attribute-override.patch
+# kiwi: only add buildroot repo if user repositories are not defined
+# https://pagure.io/koji/pull-request/4063
+Patch108: 0001-kiwi-Only-add-buildroot-repo-if-user-repositories-ar.patch
+Patch109: 0002-kiwi-option-for-not-using-buildroot-repo.patch
+Patch110: 0003-Don-t-use-buildroot-repo-by-default.patch
+Patch111: 0004-version-check-typo-fixes.patch
+Patch112: 0005-improve-warnings-for-older-hub.patch
+# Allow overriding version and releasever for kiwi
+# https://pagure.io/koji/pull-request/4184
+Patch113: 0006-kiwi-Add-support-for-overriding-version-and-releasev.patch
 
 BuildArch: noarch
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
@@ -369,6 +379,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Mon Aug 26 2024 Adam Williamson <awilliam@redhat.com> - 1.34.1-5
+- Backport PR #4184 to support overriding version and releasever for Kiwi
+
 * Thu Aug 22 2024 Adam Williamson <awilliam@redhat.com> - 1.34.1-4
 - Backport PR #4157 to support overriding Kiwi image file name format
 
