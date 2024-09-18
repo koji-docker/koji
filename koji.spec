@@ -8,8 +8,8 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.34.1
-Release: 6%{?dist}
+Version: 1.35.0
+Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 # Automatically converted from old format: LGPLv2 and GPLv2+ - review is highly recommended.
 License: LicenseRef-Callaway-LGPLv2 AND GPL-2.0-or-later
@@ -17,37 +17,8 @@ Summary: Build system tools
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
 
-# scm policy plugin - already upstreamed but not released yet
-Patch1: 1d515927aeb3e3c052fc9208ca71133d9d097fc0.patch
 # Not upstreamable
 Patch100: fedora-config.patch
-# Use dnf5-compatible "group install" command
-# This should work on yum/dnf-4/dnf5
-Patch101: https://pagure.io/koji/pull-request/3974.patch
-# noarch builds only happen on some arches
-# allows picking what arches will do noarch builds
-Patch102: https://pagure.io/koji/pull-request/4013.patch
-# Add index for rpminfo
-Patch103: https://pagure.io/koji/pull-request/4026.patch
-# setup.py: Fix version retrieval on Python 3.13+
-Patch104: https://pagure.io/koji/pull-request/4100.patch
-# kiwi image name override support, upstream but not released yet
-# https://pagure.io/koji/pull-request/4157
-Patch105: 0001-kiwi-Add-support-for-overriding-image-type-attribute.patch
-Patch106: 0002-kiwi-Add-support-for-overriding-kiwi-image-file-name.patch
-# Fix a typo in the image-type-attribute patch
-# https://pagure.io/koji/pull-request/4181
-Patch107: 0001-Fix-a-typo-in-the-kiwi-image-type-attribute-override.patch
-# kiwi: only add buildroot repo if user repositories are not defined
-# https://pagure.io/koji/pull-request/4063
-Patch108: 0001-kiwi-Only-add-buildroot-repo-if-user-repositories-ar.patch
-Patch109: 0002-kiwi-option-for-not-using-buildroot-repo.patch
-Patch110: 0003-Don-t-use-buildroot-repo-by-default.patch
-Patch111: 0004-version-check-typo-fixes.patch
-Patch112: 0005-improve-warnings-for-older-hub.patch
-# Allow overriding version and releasever for kiwi
-# https://pagure.io/koji/pull-request/4184
-Patch113: 0006-kiwi-Add-support-for-overriding-version-and-releasev.patch
 
 BuildArch: noarch
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
@@ -391,6 +362,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Wed Sep 18 2024 Kevin Fenzi <kevin@scrye.com> - 1.35.0-1
+- Update to 1.35.0. Fixes rhbz#2312848
+
 * Mon Sep 02 2024 Miroslav Suchý <msuchy@redhat.com> - 1.34.1-6
 - convert license to SPDX
 
