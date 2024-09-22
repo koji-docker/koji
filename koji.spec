@@ -8,31 +8,17 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.34.0
-Release: 3%{?dist}
+Version: 1.35.0
+Release: 1%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
-License: LGPLv2 and GPLv2+
+# Automatically converted from old format: LGPLv2 and GPLv2+ - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2 AND GPL-2.0-or-later
 Summary: Build system tools
 URL: https://pagure.io/koji/
 Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
 
-# scm policy plugin - already upstreamed
-Patch1: 1d515927aeb3e3c052fc9208ca71133d9d097fc0.patch
 # Not upstreamable
 Patch100: fedora-config.patch
-# Use dnf5-compatible "group install" command
-# This should work on yum/dnf-4/dnf5
-Patch102: https://pagure.io/koji/pull-request/3974.patch
-# noarch builds only happen on some arches
-# allows picking what arches will do noarch builds
-Patch103: https://pagure.io/koji/pull-request/4013.patch
-# oz size patch
-# Drop passing a unit to oz so it can determine GiB vs GB
-Patch104: https://pagure.io/koji/c/0251961929a45ccae1d635b7e85a9d8826baf72d.patch
-# fix typo in refusal - already upstreamed
-Patch105: https://pagure.io/koji/c/2a6e18fa356f1aa2a1b5099e55e0af1c89ae4163.patch
-# Add index for rpminfo
-Patch106: https://pagure.io/koji/pull-request/4026.patch
 
 BuildArch: noarch
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
@@ -67,7 +53,8 @@ This subpackage provides python functions and libraries.
 
 %package -n python%{python3_pkgversion}-%{name}-cli-plugins
 Summary: Koji client plugins
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
 
 %description -n python%{python3_pkgversion}-%{name}-cli-plugins
@@ -75,7 +62,8 @@ Plugins to the koji command-line interface
 
 %package hub
 Summary: Koji XMLRPC interface
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 Requires: %{name} = %{version}-%{release}
 Requires: %{name}-hub-code
 %if 0%{?fedora} || 0%{?rhel} > 7
@@ -88,7 +76,8 @@ koji-hub is the XMLRPC interface to the koji database
 
 %package -n python%{python3_pkgversion}-%{name}-hub
 Summary: Koji XMLRPC interface
-License: LGPLv2 and GPLv2
+# Automatically converted from old format: LGPLv2 and GPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2 AND GPL-2.0-only
 # rpmdiff lib (from rpmlint) is GPLv2 (only)
 Requires: httpd
 Requires: python%{python3_pkgversion}-mod_wsgi
@@ -102,7 +91,8 @@ koji-hub is the XMLRPC interface to the koji database
 
 %package hub-plugins
 Summary: Koji hub plugins
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 Requires: %{name}-hub-plugins-code = %{version}-%{release}
 %if 0%{?fedora} || 0%{?rhel} > 7
 Suggests: python%{python3_pkgversion}-%{name}-hub-plugins
@@ -113,7 +103,8 @@ Plugins to the koji XMLRPC interface
 
 %package -n python%{python3_pkgversion}-%{name}-hub-plugins
 Summary: Koji hub plugins
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 Requires: python%{python3_pkgversion}-%{name}-hub = %{version}-%{release}
 Requires: python%{python3_pkgversion}-qpid-proton
 Requires: cpio
@@ -124,7 +115,8 @@ Plugins to the koji XMLRPC interface
 
 %package builder-plugins
 Summary: Koji builder plugins
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 Requires: %{name} = %{version}-%{release}
 Requires: %{name}-builder = %{version}-%{release}
 
@@ -133,7 +125,8 @@ Plugins for the koji build daemon
 
 %package builder
 Summary: Koji RPM builder daemon
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 Requires: mock >= 0.9.14
 Requires(pre): /usr/sbin/useradd
 Requires: squashfs-tools
@@ -156,7 +149,8 @@ tasks that come through the Koji system.
 
 %package vm
 Summary: Koji virtual machine management daemon
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 Requires: %{name} = %{version}-%{release}
 Requires(post): systemd
 Requires(preun): systemd
@@ -172,7 +166,8 @@ virtual machine. This package is not required for most installations.
 
 %package utils
 Summary: Koji Utilities
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 Requires: %{name} = %{version}-%{release}
 Requires: python%{python3_pkgversion}-psycopg2
 Requires(post): systemd
@@ -184,7 +179,8 @@ Utilities for the Koji system
 
 %package web
 Summary: Koji Web UI
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 Requires: %{name} = %{version}-%{release}
 Requires: %{name}-web-code = %{version}-%{release}
 %if 0%{?fedora} || 0%{?rhel} > 7
@@ -196,7 +192,8 @@ koji-web is a web UI to the Koji system.
 
 %package -n python%{python3_pkgversion}-%{name}-web
 Summary: Koji Web UI
-License: LGPLv2
+# Automatically converted from old format: LGPLv2 - review is highly recommended.
+License: LicenseRef-Callaway-LGPLv2
 %{?python_provide:%python_provide python%{python3_pkgversion}-%{name}-web}
 Requires: httpd
 Requires: python%{python3_pkgversion}-mod_wsgi
@@ -365,6 +362,27 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Wed Sep 18 2024 Kevin Fenzi <kevin@scrye.com> - 1.35.0-1
+- Update to 1.35.0. Fixes rhbz#2312848
+
+* Mon Sep 02 2024 Miroslav Suchý <msuchy@redhat.com> - 1.34.1-6
+- convert license to SPDX
+
+* Mon Aug 26 2024 Adam Williamson <awilliam@redhat.com> - 1.34.1-5
+- Backport PR #4184 to support overriding version and releasever for Kiwi
+
+* Thu Aug 22 2024 Adam Williamson <awilliam@redhat.com> - 1.34.1-4
+- Backport PR #4157 to support overriding Kiwi image file name format
+
+* Thu Jul 18 2024 Fedora Release Engineering <releng@fedoraproject.org> - 1.34.1-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_41_Mass_Rebuild
+
+* Fri Jun 07 2024 Python Maint <python-maint@redhat.com> - 1.34.1-2
+- Rebuilt for Python 3.13
+
+* Wed Jun 05 2024 Kevin Fenzi <kevin@scrye.com> - 1.34.1-1
+- Upgrade to 1.34.1. Fixes rhbz#2283973
+
 * Fri Mar 22 2024 Kevin Fenzi <kevin@scrye.com> - 1.34.0-3
 - Add back in missing schema files. rhbz#2270743
 
