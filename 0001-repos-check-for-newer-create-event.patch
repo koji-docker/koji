@@ -1,0 +1,25 @@
+From a0498970e73384a3bce62bc28f5f98f4feeabaff Mon Sep 17 00:00:00 2001
+From: Igor Raits <igor.raits@gmail.com>
+Date: Nov 05 2024 13:53:22 +0000
+Subject: repos: check for newer create event
+
+
+When the repo was just created, it has create_event that is the same as
+we are checking so the repo will never be considered latest.
+
+---
+
+diff --git a/kojihub/repos.py b/kojihub/repos.py
+index 5fc08ed..9a7fd03 100644
+--- a/kojihub/repos.py
++++ b/kojihub/repos.py
+@@ -333,7 +333,7 @@ def symlink_if_latest(repo):
+     clauses = [
+         ['tag_id', '=', repo['tag_id']],
+         ['state', '=', koji.REPO_READY],
+-        ['create_event', '>=', repo['create_event']]]
++        ['create_event', '>', repo['create_event']]]
+     if repo['dist']:
+         clauses.append(['dist', 'IS', True])
+     else:
+
