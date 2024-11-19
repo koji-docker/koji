@@ -9,7 +9,7 @@
 
 Name: koji
 Version: 1.35.1
-Release: 3%{?dist}
+Release: 4%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 # Automatically converted from old format: LGPLv2 and GPLv2+ - review is highly recommended.
 License: LicenseRef-Callaway-LGPLv2 AND GPL-2.0-or-later
@@ -368,6 +368,9 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Tue Nov 19 2024 Igor Raits <ignatenkobrain@fedoraproject.org> - 1.35.1-4
+- Fix symlink_if_latest() logic
+
 * Thu Oct 31 2024 Mike McLean <mikem@redhat.com> - 1.35.1-3
 - Backport PR #4251: drop cgi import
 
