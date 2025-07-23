@@ -8,8 +8,8 @@
 %{?!python3_pkgversion:%global python3_pkgversion 3}
 
 Name: koji
-Version: 1.35.2
-Release: 1%{?dist}
+Version: 1.35.3
+Release: 4%{?dist}
 # the included arch lib from yum's rpmUtils is GPLv2+
 License: LGPL-2.1-only AND GPL-2.0-or-later
 Summary: Build system tools
@@ -18,8 +18,6 @@ Source0: https://releases.pagure.org/koji/koji-%{version}.tar.bz2
 
 # Not upstreamable
 Patch100: fedora-config.patch
-Patch101: https://pagure.io/koji/pull-request/4335.patch
-Patch102: https://pagure.io/koji/c/30cc206.patch
 
 BuildArch: noarch
 Requires: python%{python3_pkgversion}-%{name} = %{version}-%{release}
@@ -122,7 +120,6 @@ Plugins for the koji build daemon
 Summary: Koji RPM builder daemon
 License: LGPL-2.1-only
 Requires: mock >= 0.9.14
-Requires(pre): /usr/sbin/useradd
 Requires: squashfs-tools
 Requires(post): systemd
 Requires(preun): systemd
@@ -201,6 +198,14 @@ koji-web is a web UI to the Koji system.
 # to the wheel we will produce.
 sed -e '/util\/koji/g' -e '/koji_cli_plugins/g' -i setup.py
 
+%if 0%{?fedora} > 42
+# Create a sysusers.d config file
+cat >koji.sysusers.conf <<EOF
+u kojibuilder - - /builddir /bin/bash
+m kojibuilder mock
+EOF
+%endif
+
 %build
 %py3_build_wheel
 
@@ -234,6 +239,10 @@ extra_dirs='
 for fn in $extra_dirs ; do
     %py_byte_compile %{__python3} %{buildroot}$fn
 done
+
+%if 0%{?fedora} > 42
+install -m0644 -D koji.sysusers.conf %{buildroot}%{_sysusersdir}/koji.conf
+%endif
 
 %files
 %{_bindir}/koji
@@ -313,9 +322,9 @@ done
 %dir /etc/kojid
 %config(noreplace) /etc/kojid/kojid.conf
 %attr(-,kojibuilder,kojibuilder) /etc/mock/koji
-
-%pre builder
-/usr/sbin/useradd -r -s /bin/bash -G mock -d /builddir -M kojibuilder 2>/dev/null ||:
+%if 0%{?fedora} > 42
+%{_sysusersdir}/koji.conf
+%endif
 
 %post builder
 %systemd_post kojid.service
@@ -353,6 +362,16 @@ done
 %systemd_postun kojira.service
 
 %changelog
+* Wed Jul 23 2025 Kevin Fenzi <kevin@scrye.com> - 1.35.3-4
+- Conditionalize sysusers for f43+
+
+* Sun Jul 06 2025 Kevin Fenzi <kevin@scrye.com> - 1.35.3-3
+- Add patch from Zbigniew Jędrzejewski-Szmek <zbyszek@in.waw.pl> with sysusers.d handling
+- Fixes rhbz#2364015
+
+* Mon Jun 02 2025 Python Maint <python-maint@redhat.com> - 1.35.3-2
+- Rebuilt for Python 3.14
+
 * Tue Mar 18 2025 Kevin Fenzi <kevin@scrye.com> - 1.35.2-1
 - Update to 1.35.2. Fixes rhbz#2346249
 - Fix FTBFS. Fixed rhbz#2340700
